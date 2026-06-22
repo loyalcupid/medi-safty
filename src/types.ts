@@ -23,6 +23,7 @@ export interface Lead {
   utmMedium: string;
   utmCampaign: string;
   clickedCategories: string[]; // 클릭한 체크리스트 카테고리 로그
+  deviceType?: "pc" | "mobile"; // 신청 기기 구분
 }
 
 export interface ChecklistItem {

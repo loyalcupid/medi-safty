@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { motion } from "motion/react";
 import { ShieldCheck, Phone, User, Check, Calendar, AlertCircle, Sparkles, Send, CheckCircle2 } from "lucide-react";
-import { addTrackedEvent, getUTMParams } from "../utils/crm";
+import { addTrackedEvent, getUTMParams, detectDeviceType } from "../utils/crm";
 
 interface RegistrationFormProps {
   preSelectedCategories: string[];
@@ -173,7 +173,8 @@ export default function RegistrationForm({
       utmSource: utm.source || "organic",
       utmMedium: utm.medium || "untracked",
       utmCampaign: utm.campaign || "landing_direct",
-      clickedCategories: selectedCategories
+      clickedCategories: selectedCategories,
+      deviceType: detectDeviceType()
     };
 
     setIsSubmitSuccessful(true);

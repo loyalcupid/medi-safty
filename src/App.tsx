@@ -80,13 +80,9 @@ export default function App() {
     }
   };
 
-  // Submit success handler (Stores Lead to live database and localStorage)
+  // Submit success handler — saves to server DB (single source of truth for all devices)
   const handleFormSubmitSuccess = async (leadData: any) => {
-    try {
-      await saveLead(leadData);
-    } catch (e) {
-      console.error("Failed to store lead data:", e);
-    }
+    await saveLead(leadData);
   };
 
   const handleOpenAdminConsole = () => {

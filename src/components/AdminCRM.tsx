@@ -511,7 +511,14 @@ export default function AdminCRM() {
                             <tr key={lead.id} className="hover:bg-slate-800/40 transition-colors">
                               {/* 1. Name and age */}
                               <td className="py-4.5 px-4">
-                                <p className="font-bold text-white text-sm">{lead.name}</p>
+                                <div className="flex items-center gap-1.5">
+                                  <p className="font-bold text-white text-sm">{lead.name}</p>
+                                  {lead.deviceType === "mobile" ? (
+                                    <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-900/60 text-emerald-400 border border-emerald-700/50">모바일</span>
+                                  ) : (
+                                    <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-indigo-900/60 text-indigo-400 border border-indigo-700/50">PC</span>
+                                  )}
+                                </div>
                                 <p className="text-[10px] text-indigo-400 font-semibold mt-0.5">{lead.ageGroup}</p>
                               </td>
 
