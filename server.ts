@@ -221,6 +221,22 @@ app.delete("/api/leads/:id", (req, res) => {
   res.json({ success: true });
 });
 
+// 오프라인(localStorage 대기 큐) 데이터를 서버 DB에 업로드하는 동기화 엔드포인트
+app.post("/api/leads/sync", (req, res) => {
+  const leads = getStoredLeads();
+  const incomingLead = req.body as any;
+
+  // 이미 동일한 id가 있으면 중복 저장 방지
+  const alreadyExists = leads.some((l: any) => l.id === incomingLead.id);
+  if (alreadyExists) {
+    return res.status(200).json({ synced: false, reason: "already_exists" });
+  }
+
+  leads.unshift(incomingLead);
+  saveStoredLeads(leads);
+  res.status(201).json({ synced: true, lead: incomingLead });
+});
+
 app.post("/api/leads/reset", (req, res) => {
   saveStoredLeads(INITIAL_MOCK_LEADS);
   res.json(INITIAL_MOCK_LEADS);

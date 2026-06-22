@@ -80,9 +80,14 @@ export default function App() {
     }
   };
 
-  // Submit success handler — saves to server DB (single source of truth for all devices)
+  // 서버 가동 중: 서버 DB에 저장 (PC/모바일 공유)
+  // 서버 불가 시: localStorage 대기 큐에 저장 → 관리자 접속 시 자동 업로드
   const handleFormSubmitSuccess = async (leadData: any) => {
-    await saveLead(leadData);
+    try {
+      await saveLead(leadData);
+    } catch (e) {
+      console.error("Lead save failed:", e);
+    }
   };
 
   const handleOpenAdminConsole = () => {

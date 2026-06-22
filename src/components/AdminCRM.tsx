@@ -1,14 +1,15 @@
 import React, { useState, useEffect } from "react";
 import { Lead, TrackedEvent, ConsultationStatus } from "../types";
-import { 
-  getLeads, 
-  updateLeadStatus, 
-  updateLeadAdminMemo, 
-  deleteLead, 
-  resetLeads, 
-  getTrackedEvents, 
+import {
+  getLeads,
+  updateLeadStatus,
+  updateLeadAdminMemo,
+  deleteLead,
+  resetLeads,
+  getTrackedEvents,
   clearEvents,
-  addTrackedEvent
+  addTrackedEvent,
+  syncPendingLeads
 } from "../utils/crm";
 import { 
   Trash2, 
@@ -66,6 +67,9 @@ export default function AdminCRM() {
   // Loading state indicator
   const [isLoading, setIsLoading] = useState(true);
 
+  // 서버 연결 상태
+  const [serverOnline, setServerOnline] = useState<boolean | null>(null);
+
   // Change Password states
   const [isChangingPassword, setIsChangingPassword] = useState(false);
   const [newPassword, setNewPassword] = useState("");
@@ -73,14 +77,22 @@ export default function AdminCRM() {
   const [pwdError, setPwdError] = useState("");
   const [pwdSuccess, setPwdSuccess] = useState("");
 
-  // Reload lists on mount
+  // 진입 시 대기 큐 동기화 후 로드
   useEffect(() => {
-    reloadAll();
+    reloadAll(true);
   }, []);
 
-  const reloadAll = async () => {
+  const reloadAll = async (doSync = false) => {
     setIsLoading(true);
     try {
+      // 서버 연결 확인 + 대기 큐 자동 업로드
+      const online = await fetch("/api/leads").then(r => r.ok).catch(() => false);
+      setServerOnline(online);
+
+      if (online && doSync) {
+        await syncPendingLeads();
+      }
+
       const fetchedLeads = await getLeads();
       const fetchedEvents = await getTrackedEvents();
       setLeads(fetchedLeads);
@@ -290,7 +302,21 @@ export default function AdminCRM() {
             </p>
           </div>
 
-          <div className="flex items-center gap-2 self-stretch sm:self-auto">
+          <div className="flex flex-col items-end gap-2 self-stretch sm:self-auto">
+            {/* 서버 연결 상태 배너 */}
+            {serverOnline === false && (
+              <div className="w-full sm:w-auto px-3 py-1.5 bg-amber-900/50 border border-amber-700/60 rounded-lg text-amber-300 text-[11px] font-semibold flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse flex-shrink-0"></span>
+                서버 연결 안 됨 — 신규 신청은 기기에 임시 저장됩니다. 서버 재시작 후 자동 업로드됩니다.
+              </div>
+            )}
+            {serverOnline === true && (
+              <div className="w-full sm:w-auto px-3 py-1.5 bg-emerald-900/40 border border-emerald-700/50 rounded-lg text-emerald-400 text-[11px] font-semibold flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-emerald-400 flex-shrink-0"></span>
+                서버 연결됨 — PC · 모바일 신청 데이터 공유 중
+              </div>
+            )}
+            <div className="flex items-center gap-2 w-full sm:w-auto">
             <button
               onClick={() => setIsChangingPassword(true)}
               className="flex-1 sm:flex-none px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold rounded-xl border border-slate-700 cursor-pointer flex items-center justify-center gap-2 transition-all"
@@ -314,6 +340,7 @@ export default function AdminCRM() {
               <Download className="w-3.5 h-3.5 text-white" />
               <span>엑셀 CSV 출력</span>
             </button>
+            </div>
           </div>
         </div>
 
